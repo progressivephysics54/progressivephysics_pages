@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"><style>
+body{font-family:system-ui,sans-serif;margin:0;padding:12px;background:#f5f7fb;color:#172033;max-width:900px;margin:auto}
+button,select,input{font:inherit;padding:8px;border:1px solid #c8d0de;border-radius:8px;background:#fff;color:inherit}
+button{cursor:pointer}.pri{background:#2453d6;color:#fff}.red{color:#b42318}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.card{background:#fff;border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 1px 4px #0001}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.day{min-height:52px;padding:4px;text-align:left}.sel{outline:3px solid #2453d6}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:2px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eef}
+.list{max-height:320px;overflow:auto}small{color:#667}.warn{color:#b45309}
+.graph{display:flex;align-items:flex-end;gap:4px;height:140px;overflow-x:auto}
+.col{flex:1;min-width:24px;background:#2453d6;font-size:10px;color:#667;position:relative}
+.col span{position:absolute;bottom:-16px}
+.chip{display:block;font-size:10px;line-height:1.3;color:#fff;border-radius:4px;padding:1px 3px;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.day{min-width:0;vertical-align:top}.on{background:#16a34a;color:#fff}.off{background:#b42318;color:#fff}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#172033;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:9;max-width:90%}
+[hidden]{display:none!important}
+.day.today{border:3px solid #7c3aed;background:#f3eeff}
+.nav{display:flex;gap:6px;position:sticky;top:0;background:#f5f7fb;padding:8px 0;z-index:5}.nav button{flex:1}.nav .act{background:#172033;color:#fff}
+.hb{display:grid;grid-template-columns:minmax(90px,35%) 1fr 90px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.track{background:#e8ecf5;border-radius:6px;height:14px;overflow:hidden}.track i{display:block;height:100%;border-radius:6px}
+.vg{display:flex;align-items:flex-end;gap:8px;overflow-x:auto;padding-top:4px}.vc{flex:1;min-width:34px;max-width:64px;text-align:center;font-size:11px}
+.vc .box{height:130px;display:flex;align-items:flex-end;background:#eef1f8;border-radius:6px}.vc .box i{display:block;width:100%;border-radius:6px}
+.top{justify-content:space-between;margin-top:0}
+input:disabled{background:#e8ecf5;cursor:not-allowed}
+#elist .row{flex-wrap:wrap}.om{margin:0 4px;color:#667}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px 8px;border-bottom:1px solid #eef;text-align:left;white-space:nowrap}
+.key{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 12px}
+*{box-sizing:border-box}
+select,input{max-width:100%;min-width:0}
+@media (max-width:600px){
+body{padding:8px}h2{margin:4px 0 8px;font-size:20px}.card{padding:10px}
+button,select,input:not([type=checkbox]){min-height:44px}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.nav button{padding:6px 2px;font-size:12px;line-height:1.3}.nav i{display:block;font-size:16px;margin-bottom:2px}
+.cal{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.cal>small{text-align:center}
+.day,.day.today{padding:3px;text-align:center;font-size:14px}.day small{display:none}
+.chip{height:5px;font-size:0;padding:0;margin-top:3px;pointer-events:none}
+#marks,#elist{max-height:none;overflow:visible}#pickList{max-height:55vh}
+#marks .row,#elist .row,#blist .row{flex-direction:column;align-items:stretch;padding:10px 0}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center}
+.acts button:nth-of-type(2){grid-column:3}
+#elist .acts input{width:100%!important}.om{margin:0;text-align:center}
+#marks .row>button{align-self:flex-start}
+.rowbtn{margin:0}.rowbtn button{flex:1}
+.form{display:grid;grid-template-columns:1fr 1fr}.form label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:13px}.form input{width:100%}
+.form label:nth-child(-n+3){grid-column:1/-1}
+#exam .bar>select{flex:1 1 170px}.form label i{display:none}#guest{flex:1}
+.dayrow{display:grid;grid-template-columns:62px minmax(0,1fr) auto minmax(0,1fr);gap:6px}.dayrow input[type=time]{width:100%;padding:6px 4px}
+#bname{width:100%}#sq{width:100%}#q{width:100%}
+#pickList input{width:22px;height:22px;flex:none}
+}
+@media (max-width:360px){.dayrow{grid-template-columns:60px minmax(0,1fr) auto minmax(0,1fr);gap:4px}.dayrow label{white-space:nowrap}.dayrow input[type=time]{font-size:14px;padding:6px 2px}.dayrow input::-webkit-calendar-picker-indicator{display:none}}
+</style></head><body>
+<h2><i class="fa-brands fa-google-drive"></i> Attendance</h2>
+<div class="bar"><i class="fa-solid fa-chalkboard-user"></i> Teacher <select id="teacher"></select><b id="msg">Loading…</b></div>
+<div class="nav"><button id="n_att" class="act" onclick="go('att')"><i class="fa-solid fa-clipboard-check"></i> Attendance</button><button id="n_batch" onclick="go('batch')"><i class="fa-solid fa-users"></i> Batch groups</button><button id="n_exam" onclick="go('exam')"><i class="fa-solid fa-file-pen"></i> Exam</button><button id="n_perf" onclick="go('perf')"><i class="fa-solid fa-chart-column"></i> Performance</button></div>
+<div id="toast"></div><section id="s_att">
+<div id="start" class="card" hidden><p>No batch group yet. What do you want to do?</p><div class="bar"><button class="pri" onclick="editBatch(true)">Create batch group</button><button onclick="go('exam')">Create exam</button></div></div>
+<div class="card" id="calCard" hidden>
+ <div class="bar"><button onclick="move(-1)"><i class="fa-solid fa-chevron-left"></i></button><i class="fa-solid fa-calendar-days"></i> <b id="title"></b><button onclick="move(1)"><i class="fa-solid fa-chevron-right"></i></button></div>
+ <div class="cal" id="cal"></div>
+ <small>Blue: scheduled · Green: taken · Orange: extra · Red: cancelled · <i class="fa-solid fa-file-pen"></i> exam</small>
+</div>
+<div class="card" id="dayAct" hidden><div class="bar top"><button onclick="closeDay()"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="x" title="Close" onclick="closeDay()"><i class="fa-solid fa-xmark"></i></button></div><b id="actDate"></b><div class="bar"><button class="pri" onclick="takeAtt()"><i class="fa-solid fa-clipboard-check"></i> Take attendance</button><button onclick="examOn()"><i class="fa-solid fa-file-pen"></i> Create exam</button></div></div>
+<div class="card" id="sessCard" hidden><div class="bar top"><button onclick="closeAtt()"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="x" title="Close" onclick="closeDay()"><i class="fa-solid fa-xmark"></i></button></div><div class="bar">Batch group <select id="batch" onchange="openSession()"></select><b id="dayInfo"></b></div><div id="session"></div></div>
+</section>
+<section id="s_batch" hidden><div class="card"><div class="bar top"><button onclick="go('att')"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="x" title="Close" onclick="go('att')"><i class="fa-solid fa-xmark"></i></button></div><div class="bar"><b>Batch groups</b><button class="pri" onclick="editBatch(true)"><i class="fa-solid fa-plus"></i> Create batch group</button></div><div id="blist"></div></div><div id="editor"></div></section>
+<section id="s_exam" hidden><div id="exam"></div></section>
+<section id="s_perf" hidden><div id="perf"></div></section>
+<script>
+const WEB_APP_URL='https://script.google.com/macros/s/AKfycbyCSfNscFNJgahUVEjMC5mG2OmgwfW5jhilb2lGXLUK-yVrHK0wk7jDkv66lFYXr-sHZw/exec';
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+let D, recs=[], year, month, date, marks=[], draft;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let KEY=localStorage.getItem('attKey')||prompt('Access key')||'';
+const run=(fn,arg,ok)=>{$('msg').textContent='Working…';
+ fetch(WEB_APP_URL,{method:'POST',body:JSON.stringify({key:KEY,fn,arg})})
+ .then(r=>r.json()).then(j=>{
+  if(j.error==='Wrong key')localStorage.removeItem('attKey');
+  if(j.error)throw new Error(j.error);
+  localStorage.setItem('attKey',KEY);$('msg').textContent='';ok(j.data)})
+ .catch(e=>$('msg').textContent='Error: '+e.message)};
+const dow=d=>DAYS[new Date(d+'T12:00').getDay()];
+const batch=()=>D.batches.find(b=>b.id===$('batch').value);
+const student=id=>D.students.find(s=>s.id===id)||{id,name:id,info:'',subjects:'',warn:'not found'};
+const opts=(a,sel)=>a.map(x=>`<option value="${esc(x.id)}" ${x.id===sel?'selected':''}>${esc(x.name)}</option>`).join('');
+
+const get=k=>{try{return JSON.parse(localStorage.getItem('att_'+k))}catch(e){return null}};
+const put=(k,v)=>{try{localStorage.setItem('att_'+k,JSON.stringify(v))}catch(e){}};
+let fresh=false;
+const today=()=>new Date().toLocaleDateString('en-CA');
+function redraw(){
+ if(!D)return;
+ const b=$('batch').value, t=$('teacher').value, type=$('type')&&$('type').value;
+ $('teacher').innerHTML=opts(D.teachers,t);fillBatches();
+ if(D.batches.some(x=>x.id===b))$('batch').value=b;
+ render();openSession(type);if(tab==='perf')perf();if(tab==='batch')listBatches();
+}
+function setInit(r){D=r;D.today=today();redraw()}
+addEventListener('DOMContentLoaded',()=>{
+ date='';year=+today().slice(0,4);month=+today().slice(5,7)-1;
+ exams=get('exams')||[];recs=get('recs'+year)||[];
+ const c=get('init');if(c)setInit(c);
+ run('getInit',null,r=>{put('init',r);setInit(r)});
+ run('getExams',null,x=>{exams=x;put('exams',x);redraw()});
+ load();
+});
+
+let tab='att', mode='', pb='', psub='', pst='';
+function go(t){
+ tab=t;['att','batch','exam','perf'].forEach(x=>{$('s_'+x).hidden=x!==t;$('n_'+x).className=x===t?'act':''});
+ if(!D)return;
+ if(t==='exam'&&!$('exam').innerHTML)pickExam('');
+ if(t==='perf')perf();
+ if(t==='batch')listBatches();
+}
+function takeAtt(){mode='att';openSession();$('sessCard').scrollIntoView({behavior:'smooth'})}
+function examOn(){const id=$('batch').value;go('exam');pickExam('');ex.date=date;loadBatch(id);drawExam()}
+function listBatches(){
+ $('blist').innerHTML=D.batches.map(b=>`<div class="row"><span><b>${esc(b.name)}</b><br><small>${b.students.length} students · ${esc(Object.entries(b.schedule).map(([d,t])=>d+' '+t.from+'-'+t.to).join(', '))} · ${esc((D.teachers.find(t=>t.id===b.teacher)||{}).name||b.teacher)}</small></span>
+  <span class="bar rowbtn"><button data-id="${esc(b.id)}" onclick="editBatch(this.dataset.id)"><i class="fa-solid fa-pen"></i> Edit</button>
+  <button class="red" data-id="${esc(b.id)}" onclick="delBatch(this)"><i class="fa-solid fa-trash"></i> Delete</button></span></div>`).join('')||'<p>No batch groups yet.</p>';
+}
+function delBatch(btn){
+ if(!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Tap again to delete';return}
+ btn.disabled=true;
+ run('deleteBatch',btn.dataset.id,r=>{D.batches=r;put('init',D);$('editor').innerHTML='';$('exam').innerHTML='';
+  fillBatches();render();openSession();listBatches();toast('Batch group deleted')});
+}
+function closeDay(){date='';mode='';render();openSession()}
+function closeAtt(){mode='';openSession()}
+function closeExam(){$('exam').innerHTML='';go('att')}
+function closeEdit(){$('editor').innerHTML=''}
+function fillBatches(){
+ const d=dow(date||D.today), list=[...D.batches].sort((a,b)=>!!b.schedule[d]-!!a.schedule[d]);
+ $('batch').innerHTML=opts(list);
+}
+function load(){
+ const y=year;fresh=false;recs=get('recs'+y)||[];redraw();
+ run('getYear',y,r=>{if(y!==year)return;recs=r;put('recs'+y,r);if(busy)apply(busy);pending.forEach(apply);fresh=true;redraw()});
+}
+function move(n){const x=new Date(year,month+n,1),old=year;year=x.getFullYear();month=x.getMonth();
+ if(year!==old)load();else{render();if(tab==='perf')perf()}}
+function pick(d,b){date=d;fillBatches();if(b)$('batch').value=b;mode='';render();openSession();$('dayAct').scrollIntoView({behavior:'smooth'})}
+
+function render(){
+ const has=D.batches.length>0;
+ $('start').hidden=has;$('calCard').hidden=!has;
+ $('title').textContent=new Date(year,month).toLocaleString('en',{month:'long',year:'numeric'});
+ let h=DAYS.map(d=>`<small>${d}</small>`).join('')+'<i></i>'.repeat(new Date(year,month,1).getDay());
+ const n=new Date(year,month+1,0).getDate();
+ for(let i=1;i<=n;i++){
+  const d=`${year}-${String(month+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
+  const chips=D.batches.map(b=>{
+   const r=recs.filter(x=>x.date===d&&x.batch===b.id);
+   if(!r.length&&!b.schedule[dow(d)])return '';
+   const c=r.some(x=>x.type==='Cancelled')?'#dc2626':r.some(x=>x.type==='Extra')?'#d97706':r.length?'#16a34a':'#2453d6';
+   return `<span class="chip" style="background:${c}" data-b="${esc(b.id)}">${esc(b.name)}</span>`}).join('');
+  h+=`<button class="day ${d===date?'sel':''} ${d===D.today?'today':''}" onclick="pick('${d}',event.target.dataset.b)">${i}${exams.some(e=>e.date===d)?' <i class="fa-solid fa-file-pen"></i>':''}${d===D.today?' <small>today</small>':''}${chips}</button>`;
+ }
+ $('cal').innerHTML=h;
+}
+
+function openSession(type){
+ const b=batch(), show=!!(b&&date&&mode==='att');
+ $('dayAct').hidden=!(b&&date);$('actDate').textContent=date;
+ $('sessCard').hidden=!show;
+ if(!show)return;
+ const time=b.schedule[dow(date)];
+ const mine=recs.filter(r=>r.date===date&&r.batch===b.id);
+ type=type||(time&&!(mine.length&&mine.every(r=>r.type==='Extra'))?'Regular':'Extra');
+ $('dayInfo').textContent=`${date} ${dow(date)} ${time?time.from+'–'+time.to:'(not a class day)'}`;
+ const saved=mine.filter(r=>(r.type==='Extra')===(type==='Extra'));
+ marks=b.students.map(id=>({sid:id,name:student(id).name,status:''}));
+ saved.filter(r=>r.sid).forEach(r=>{const m=marks.find(x=>x.sid===r.sid);
+  if(m)m.status=r.status;else marks.push({sid:r.sid,name:r.name,status:r.status})});
+ $('session').innerHTML=`<div class="bar"><select id="type" onchange="openSession(this.value)">
+  ${(time?['Regular','Extra']:['Extra']).map(t=>`<option ${t===type?'selected':''}>${t}</option>`).join('')}</select>
+  ${saved.some(r=>r.type==='Cancelled')?'<b class="red">CANCELLED (mark a student to undo)</b>':''}</div>
+  <input placeholder="Search name / ID to filter or add" id="q" oninput="drawMarks()">
+  <div class="list" id="marks"></div>
+  <div class="bar">${type==='Regular'?'<button class="red" onclick="cancelClass(this)"><i class="fa-solid fa-ban"></i> Cancel class</button>':''}</div>`;
+ drawMarks();
+}
+function drawMarks(){
+ const q=$('q').value.toLowerCase(), hit=s=>(s.name+' '+s.sid).toLowerCase().includes(q);
+ const extra=q?D.students.filter(s=>(s.name+' '+s.id).toLowerCase().includes(q)&&!marks.some(m=>m.sid===s.id)).slice(0,8):[];
+ const top=$('marks').scrollTop;
+ $('marks').innerHTML=marks.map((m,i)=>!hit(m)?'':`<div class="row"><span>${esc(m.name)} <small>${esc(m.sid)}</small></span><span class="acts">
+  <button class="${m.status==='P'?'on':''}" onclick="mark(${i},'P')"><i class="fa-solid fa-check"></i> Present</button>
+  <button class="${m.status==='A'?'off':''}" onclick="mark(${i},'A')"><i class="fa-solid fa-xmark"></i> Absent</button></span></div>`).join('')
+  +extra.map(s=>`<div class="row"><span>${esc(s.name)} <small>${esc(s.id)} ${esc(s.warn)}</small></span>
+  <button data-id="${esc(s.id)}" onclick="addMark(this.dataset.id)">+ Add</button></div>`).join('');
+ $('marks').scrollTop=top;
+}
+function addMark(id){marks.push({sid:id,name:student(id).name,status:''});$('q').value='';drawMarks()}
+
+// instant save: one request at a time, only the latest state of each session is sent
+const pending=new Map();let busy=null;
+function toast(text,retry){const t=$('toast');t.textContent=text;t.style.display='block';
+ t.onclick=retry||null;clearTimeout(t.timer);if(!retry)t.timer=setTimeout(()=>t.style.display='none',2500)}
+const keyOf=p=>[p.date,p.batch,p.type==='Extra'?'X':'R'].join('|');
+function apply(p){
+ recs=recs.filter(r=>!(r.date===p.date&&r.batch===p.batch&&(r.type==='Extra')===(p.type==='Extra')));
+ const list=p.type==='Cancelled'?[{sid:'',name:'',status:''}]:p.marks;
+ recs.push(...list.map(m=>({date:p.date,batch:p.batch,sid:m.sid,name:m.name,status:m.status,type:p.type})));
+}
+function queue(type,msg){
+ if(!$('teacher').value)return toast('Select teacher first');
+ const p={date,batch:batch().id,teacher:$('teacher').value,type,msg,marks:type==='Cancelled'?[]:marks.filter(m=>m.status).map(m=>({...m}))};
+ apply(p);pending.set(keyOf(p),p);render();openSession(type==='Extra'?'Extra':'Regular');pump();
+}
+function pump(){
+ if(busy||!pending.size)return;
+ const [k,p]=pending.entries().next().value;pending.delete(k);busy=p;toast('Saving…');
+ const fail=e=>{busy=null;if(!pending.has(k))pending.set(k,p);toast('NOT saved: '+e+' (tap to retry)',pump)};
+ fetch(WEB_APP_URL,{method:'POST',body:JSON.stringify({key:KEY,fn:'saveSession',arg:p})})
+  .then(r=>r.json()).then(j=>{if(j.error)return fail(j.error);busy=null;put('recs'+year,recs);toast('Saved ✓ ('+p.msg+')');pump()})
+  .catch(e=>fail(e.message));
+}
+window.onbeforeunload=()=>busy||pending.size?true:undefined;
+function mark(i,v){
+ if(!fresh)return toast('Updating records, wait a moment…');
+ if(!$('teacher').value)return toast('Select teacher first');
+ const m=marks[i], top=$('marks').scrollTop;m.status=m.status===v?'':v;
+ queue($('type').value,m.name+' '+(m.status==='P'?'present':m.status==='A'?'absent':'cleared'));
+ $('marks').scrollTop=top;
+}
+function cancelClass(btn){
+ if(!fresh)return toast('Updating records, wait a moment…');
+ if(btn.dataset.sure)return queue('Cancelled','class cancelled');
+ btn.dataset.sure=1;btn.textContent='Tap again to cancel (clears regular marks)';
+}
+
+const tone=v=>v>=75?'#16a34a':v>=50?'#d97706':'#b42318';
+const avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);
+const cols=a=>`<div class="vg">${a.map(x=>`<div class="vc" title="${esc(x.tip)}"><b>${x.v}%</b><div class="box"><i style="height:${x.v}%;background:${tone(x.v)}"></i></div>${esc(x.label)}</div>`).join('')}</div>`;
+const bars=a=>a.map(x=>`<div class="hb"><span>${esc(x.name)}</span><div class="track"><i style="width:${x.v}%;background:${tone(x.v)}"></i></div><span>${x.v}% <small>${esc(x.note)}</small></span></div>`).join('');
+function perf(){
+ if(!D.batches.length){$('perf').innerHTML='<div class="card">Create a batch group first.</div>';return}
+ if(!D.batches.some(b=>b.id===pb))pb=D.batches[0].id;
+ const pre=`${year}-${String(month+1).padStart(2,'0')}`;
+ const r=recs.filter(x=>x.batch===pb&&x.sid&&x.status&&x.date.startsWith(pre));
+ const group=key=>Object.entries(r.reduce((o,x)=>{const g=o[x[key]]||(o[x[key]]={p:0,n:0,name:x.name});g.n++;g.p+=x.status==='P';return o},{}));
+ const pct=g=>Math.round(100*g.p/g.n);
+ $('perf').innerHTML=`<div class="card"><div class="bar top"><button onclick="go('att')"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="x" title="Close" onclick="go('att')"><i class="fa-solid fa-xmark"></i></button></div><div class="bar">Batch group <select onchange="pb=this.value;perf()">${opts(D.batches,pb)}</select></div></div>
+ <div class="card"><div class="bar"><button onclick="move(-1)"><i class="fa-solid fa-chevron-left"></i></button><b>Attendance · ${new Date(year,month).toLocaleString('en',{month:'long',year:'numeric'})}</b><button onclick="move(1)"><i class="fa-solid fa-chevron-right"></i></button></div>
+ ${r.length?`<h2>${pct({p:r.filter(x=>x.status==='P').length,n:r.length})}% <small>average</small></h2>`
+  +cols(group('date').sort().map(([d,g])=>({v:pct(g),label:d.slice(8),tip:`${g.p}/${g.n} present`})))
+  +'<p><b>Students</b></p>'+bars(group('sid').map(([,g])=>({name:g.name,v:pct(g),note:g.p+'/'+g.n})).sort((a,b)=>b.v-a.v)):'<p>No attendance this month.</p>'}</div>
+ ${examPerf()}`;
+}
+const num=v=>+v.toFixed(1);
+function examPerf(){
+ const all=exams.filter(e=>e.batch===pb).sort((a,b)=>a.date.localeCompare(b.date));
+ const subs=[...new Set(all.map(e=>(e.subject||'').trim()).filter(Boolean))];
+ if(!subs.includes(psub))psub='';
+ const data=all.filter(e=>!psub||(e.subject||'').trim()===psub).map(e=>{
+  const got=e.list.filter(m=>m.status==='P'&&m.marks!=='').map(m=>({sid:m.sid,name:m.name,m:+m.marks,v:Math.round(100*m.marks/e.max)}));
+  return {e,got,absent:e.list.filter(m=>m.status==='A').length}}).filter(x=>x.got.length);
+ const filter=subs.length?`<div class="bar">Subject <select onchange="psub=this.value;perf()"><option value="">All subjects</option>${
+  subs.map(s=>`<option ${s===psub?'selected':''}>${esc(s)}</option>`).join('')}</select></div>`:'';
+ if(!data.length)return `<div class="card"><b>Exam performance</b>${filter}<p>No marks yet.</p></div>`;
+ const per={}, topics={}, bands=[['Below 35%',0],['35–49%',35],['50–74%',50],['75–100%',75]].map(([name,min])=>({name,min,n:0}));
+ data.forEach(({e,got})=>{
+  const t=(e.topic||'').trim()||'No topic', k=t.toLowerCase(), g=topics[k]||(topics[k]={name:t,v:[],exams:0});
+  g.exams++;
+  got.forEach(x=>{g.v.push(x.v);
+   const s=per[x.sid]||(per[x.sid]={name:x.name,got:0,max:0,v:[],pts:{}});
+   s.got+=x.m;s.max+=e.max;s.v.push(x.v);s.pts[e.id]=x.v;
+   [...bands].reverse().find(b=>100*x.m/e.max>=b.min).n++});
+ });
+ const total=bands.reduce((a,b)=>a+b.n,0), most=Math.max(...bands.map(b=>b.n));
+ if(!per[pst])pst=Object.keys(per).sort((a,b)=>per[a].name.localeCompare(per[b].name))[0];
+ const label=e=>e.date.slice(8)+'/'+e.date.slice(5,7);
+ return `<div class="card"><b>Exam performance</b>${filter}
+  <p><small>Class average per exam</small></p>${cols(data.map(({e,got})=>({v:avg(got.map(x=>x.v)),label:label(e),
+   tip:`${e.name}${e.topic?' · '+e.topic:''}: average ${num(got.reduce((a,x)=>a+x.m,0)/got.length)}/${e.max}`})))}</div>
+ <div class="card"><b>Topic strength</b><p><small>Class average by topic, weakest first</small></p>${
+  bars(Object.values(topics).map(g=>({name:g.name,v:avg(g.v),note:g.exams+' exam(s)'})).sort((a,b)=>a.v-b.v))}</div>
+ <div class="card"><b>Score spread</b><p><small>Number of results in each range (${total} total)</small></p><div class="vg">${
+  bands.map(b=>`<div class="vc" title="${b.n} of ${total}"><b>${b.n}</b><div class="box"><i style="height:${100*b.n/most}%;background:#2453d6"></i></div>${b.name}</div>`).join('')}</div></div>
+ <div class="card"><b>Student progress</b><div class="bar">Student <select onchange="pst=this.value;perf()">${
+  opts(Object.entries(per).map(([id,s])=>({id,name:s.name})).sort((a,b)=>a.name.localeCompare(b.name)),pst)}</select></div>${progress(data,per[pst],label)}</div>
+ <div class="card"><b>Ranking</b>${bars(Object.values(per).map(s=>({name:s.name,v:avg(s.v),note:num(s.got)+'/'+s.max})).sort((a,b)=>b.v-a.v))}</div>
+ <div class="card"><b>Exam summary</b><div class="scroll"><table><tr><th>Date</th><th>Exam</th><th>Topic</th><th>Average</th><th>Highest</th><th>Lowest</th><th>Absent</th></tr>${
+  [...data].reverse().map(({e,got,absent})=>{const m=got.map(x=>x.m);
+   return `<tr><td>${esc(e.date)}</td><td>${esc(e.name)}</td><td>${esc(e.topic||'—')}</td><td>${num(m.reduce((a,b)=>a+b,0)/m.length)}/${e.max}</td><td>${Math.max(...m)}/${e.max}</td><td>${Math.min(...m)}/${e.max}</td><td>${absent}</td></tr>`}).join('')}</table></div></div>`;
+}
+// line chart: one student against the class average, exam by exam
+function progress(data,s,label){
+ const W=Math.max(320,data.length*56), x=i=>data.length>1?40+i*(W-60)/(data.length-1):W/2, y=v=>10+(100-v)*1.4;
+ const series=[['#2a78d6',data.map(d=>s.pts[d.e.id])],['#eb6834',data.map(d=>avg(d.got.map(g=>g.v)))]];
+ const grid=[0,25,50,75,100].map(v=>`<line x1="32" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="#e8ecf5"/><text x="28" y="${y(v)+3}" text-anchor="end">${v}</text>`).join('');
+ const lines=series.map(([c,v],n)=>{
+  const pts=v.map((p,i)=>p===undefined?null:[x(i),y(p),p,i]).filter(Boolean);
+  return `<polyline fill="none" stroke="${c}" stroke-width="2" points="${pts.map(p=>p[0]+','+p[1]).join(' ')}"/>`
+   +pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${n?4:5}" fill="${c}" stroke="#fff" stroke-width="2"><title>${esc((n?'Class average':s.name)+' · '+data[p[3]].e.name+' · '+(data[p[3]].e.topic||'No topic')+': '+p[2]+'%')}</title></circle>`).join('')}).join('');
+ return `<small><i class="key" style="background:#2a78d6;margin-left:0"></i>${esc(s.name)}<i class="key" style="background:#eb6834"></i>Class average · score %</small>
+  <div class="scroll"><svg width="${W}" height="176" viewBox="0 0 ${W} 176" font-size="10" fill="#667">${grid}${lines}${
+  data.map((d,i)=>`<text x="${x(i)}" y="170" text-anchor="middle">${label(d.e)}</text>`).join('')}</svg></div>`;
+}
+$('batch').onchange=()=>openSession();
+
+function editBatch(isNew){
+ go('batch');
+ const b=isNew===true?null:D.batches.find(x=>x.id===isNew);
+ draft=b?JSON.parse(JSON.stringify(b)):{id:'',name:'',schedule:{},students:[]};
+ $('editor').innerHTML=`<div class="card"><div class="bar top"><button onclick="closeEdit()"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="x" title="Close" onclick="closeEdit()"><i class="fa-solid fa-xmark"></i></button></div><div class="bar"><b>${b?'Edit':'New'} batch group</b>
+  ${b?'<button onclick="editBatch(true)">Start new instead</button>':''}</div>
+  <input id="bname" placeholder="Batch group name" value="${esc(draft.name)}">
+  <p>Class days and time</p>${DAYS.map(d=>{const t=draft.schedule[d];return `<div class="bar dayrow">
+   <label><input type="checkbox" id="on${d}" ${t?'checked':''}> ${d}</label>
+   <input type="time" id="f${d}" value="${t?t.from:''}"> to <input type="time" id="t${d}" value="${t?t.to:''}"></div>`}).join('')}
+  <p>Students (<b id="count"></b> selected)</p>
+  <input id="sq" placeholder="Search name, class, batch, subject" oninput="drawPick()"><div class="list" id="pickList"></div>
+  <div class="bar"><button class="pri" onclick="saveB()"><i class="fa-solid fa-floppy-disk"></i> Save batch group</button><button onclick="$('editor').innerHTML=''">Close</button></div></div>`;
+ drawPick();
+}
+function drawPick(){
+ const q=$('sq').value.toLowerCase();
+ $('count').textContent=draft.students.length;
+ $('pickList').innerHTML=D.students.filter(s=>[s.id,s.name,s.info,s.subjects].join(' ').toLowerCase().includes(q)).map(s=>
+  `<label class="row"><span>${esc(s.name)} <small>${esc(s.id)} · ${esc(s.info)} · ${esc(s.subjects)}</small>
+  <small class="warn">${esc(s.warn)}</small></span><input type="checkbox" data-id="${esc(s.id)}" onchange="choose(this)"
+  ${draft.students.includes(s.id)?'checked':''}></label>`).join('');
+}
+function choose(c){const id=c.dataset.id;
+ draft.students=draft.students.filter(x=>x!==id);if(c.checked)draft.students.push(id);
+ $('count').textContent=draft.students.length}
+function saveB(){
+ draft.name=$('bname').value.trim();draft.teacher=$('teacher').value;draft.schedule={};
+ let bad=false;
+ DAYS.forEach(d=>{if($('on'+d).checked){const from=$('f'+d).value,to=$('t'+d).value;
+  if(!from||!to||to<=from)bad=true;draft.schedule[d]={from,to}}});
+ if(bad||!draft.name||!draft.teacher||!draft.students.length||!Object.keys(draft.schedule).length)
+  return $('msg').textContent='Need name, teacher, students, days with valid times';
+ run('saveBatch',draft,r=>{D.batches=r;put('init',D);$('editor').innerHTML='';$('exam').innerHTML='';listBatches();fillBatches();render();openSession();$('msg').textContent='Batch group saved ✓'});
+}
+</script><script>
+let exams=[], ex;
+function openExams(){run('getExams',null,r=>{exams=r;pickExam('')})}
+function pickExam(id){
+ const old=exams.find(e=>e.id===id);
+ ex=old?JSON.parse(JSON.stringify(old)):{id:'',date:date||D.today,name:'',subject:'',topic:'',batch:'',max:'',list:[]};
+ if(!old&&D.batches.length)loadBatch(D.batches[0].id);
+ drawExam();
+}
+function loadBatch(id){
+ ex.batch=id;
+ ex.list=D.batches.find(b=>b.id===id).students.map(s=>({sid:s,name:student(s).name,status:'P',marks:''}));
+}
+function drawExam(){
+ if(!D.batches.length){$('exam').innerHTML='<div class="card">Create a batch group first.</div>';return}
+ const f=(id,label,type,val)=>`<label>${label} <input id="${id}" type="${type}" value="${esc(val)}" onchange="readExam()"></label>`;
+ $('exam').innerHTML=`<div class="card"><div class="bar top"><button onclick="go('att')"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="x" title="Close" onclick="closeExam()"><i class="fa-solid fa-xmark"></i></button></div>
+ <div class="bar"><select onchange="pickExam(this.value)"><option value="">+ Create new exam</option>${
+  exams.map(e=>`<option value="${esc(e.id)}" ${e.id===ex.id?'selected':''}>${esc(e.date+' · '+e.name+(e.topic?' · '+e.topic:''))}</option>`).join('')}</select>
+</div>
+ <div class="bar form">${f('ename','Exam name','text',ex.name)}${f('esub','Subject','text',ex.subject)}${f('etopic','Topic','text',ex.topic||'')}
+  ${f('edate','<i class="fa-solid fa-calendar-days"></i> Exam date','date',ex.date)}${f('emax','Full marks','number',ex.max)}</div>
+ <div class="bar">Batch group <select ${ex.id?'disabled':''} onchange="readExam();loadBatch(this.value);drawExam()">${opts(D.batches,ex.batch)}</select>
+  <select onchange="addExam(this.value)"><option value="">+ Add student</option>${
+  opts(D.students.filter(s=>!ex.list.some(m=>m.sid===s.id)),'')}</select></div>
+ <div class="bar"><input id="guest" placeholder="Other student name (not in sheet)"><button onclick="addGuest()">+ Add other</button></div>
+ <div class="list" id="elist">${ex.list.map((m,i)=>`<div class="row"><span>${esc(m.name)} <small>${m.sid.startsWith('GUEST ')?'Other':esc(m.sid)}</small></span><span class="acts">
+  <button class="${m.status==='P'?'on':''}" onclick="examAtt(${i},'P')"><i class="fa-solid fa-check"></i> Present</button>
+  <button class="${m.status==='A'?'off':''}" onclick="examAtt(${i},'A')"><i class="fa-solid fa-xmark"></i> Absent</button>
+  <input type="number" min="0" step="any" style="width:104px" max="${ex.max}" class="ob" placeholder="Obtained" value="${esc(m.marks)}"
+   ${m.status==='A'?'disabled':''} onchange="ex.list[${i}].marks=this.value"><span class="om">/</span><input type="number" class="fm" min="1" step="any" style="width:80px" placeholder="Full" title="Full marks (same for all students)" value="${ex.max}" onchange="setMax(this.value)"></span></div>`).join('')}</div>
+ <div class="bar"><button class="pri" onclick="storeExam()"><i class="fa-solid fa-floppy-disk"></i> Save exam</button></div></div>`;
+}
+function addGuest(){
+ const name=$('guest').value.trim(), sid='GUEST '+name.toLowerCase();
+ if(!name||ex.list.some(m=>m.sid===sid))return;
+ readExam();ex.list.push({sid,name,status:'P',marks:''});drawExam();
+}
+function readExam(){ex.name=$('ename').value.trim();ex.subject=$('esub').value.trim();ex.topic=$('etopic').value.trim();ex.date=$('edate').value;ex.max=$('emax').value===''?'':Number($('emax').value);
+ document.querySelectorAll('#elist .fm').forEach(i=>i.value=ex.max);
+ document.querySelectorAll('#elist .ob').forEach(i=>i.max=ex.max)}
+function setMax(v){$('emax').value=v;readExam()}
+function addExam(id){if(!id)return;readExam();ex.list.push({sid:id,name:student(id).name,status:'P',marks:''});drawExam()}
+function examAtt(i,v){readExam();const m=ex.list[i], top=$('elist').scrollTop;m.status=v;if(v==='A')m.marks='';drawExam();$('elist').scrollTop=top}
+function storeExam(){
+ readExam();
+ if(!$('teacher').value||!ex.name||!ex.date||!(ex.max>0)||!ex.list.length)
+  return $('msg').textContent='Need teacher, exam name, date, full marks, students';
+ if(ex.list.some(m=>m.marks!==''&&(+m.marks<0||+m.marks>ex.max)))
+  return $('msg').textContent='Marks must be 0 to '+ex.max;
+ ex.teacher=$('teacher').value;
+ run('saveExam',ex,r=>{exams=r.exams;put('exams',exams);render();pickExam(r.id);$('msg').textContent='Exam saved ✓'});
+}
+</script>
+</body></html>
