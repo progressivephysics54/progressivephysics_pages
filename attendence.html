@@ -61,6 +61,22 @@ button,select,input:not([type=checkbox]){min-height:44px}
 #pickList input{width:22px;height:22px;flex:none}
 }
 @media (max-width:360px){.dayrow{grid-template-columns:60px minmax(0,1fr) auto minmax(0,1fr);gap:4px}.dayrow label{white-space:nowrap}.dayrow input[type=time]{font-size:14px;padding:6px 2px}.dayrow input::-webkit-calendar-picker-indicator{display:none}}
+
+@media (max-width:600px){
+  .vg{gap:4px}.vc{min-width:28px;max-width:48px}.vc .box{height:100px}
+  .vg .vc b{font-size:12px}.vg .vc div:last-child{font-size:10px}
+  .hb{grid-template-columns:minmax(70px,30%) 1fr 70px;font-size:12px}
+  .track{height:10px}.track i{border-radius:4px}
+  .scroll{table{min-width:500px}}
+  .scroll th,.scroll td{padding:4px 6px;font-size:12px}
+  #perf .card{padding:10px}
+  #perf .bar select{font-size:13px}
+}
+@media (max-width:400px){
+  .vg .vc{min-width:24px;max-width:40px}.vc .box{height:80px}
+  .hb{grid-template-columns:minmax(60px,28%) 1fr 60px}
+  .scroll{table{min-width:450px}}
+}
 </style></head><body>
 <h2><i class="fa-brands fa-google-drive"></i> Attendance</h2>
 <div class="bar"><i class="fa-solid fa-chalkboard-user"></i> Teacher <select id="teacher"></select><b id="msg">Loading…</b></div>
