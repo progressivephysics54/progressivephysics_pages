@@ -30,6 +30,15 @@ input:disabled{background:#e8ecf5;cursor:not-allowed}
 .key{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 12px}
 *{box-sizing:border-box}
 select,input{max-width:100%;min-width:0}
+
+/* Loading spinner */
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid #c8d0de;border-top-color:#2453d6;border-radius:50%;animation:spin .8s linear infinite;margin-right:8px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading{opacity:.6;pointer-events:none}
+.loading .spinner{display:inline-block}
+.section-loading{display:flex;align-items:center;justify-content:center;padding:24px;color:#667}
+.section-loading .spinner{width:28px;height:28px;border-width:3px;margin:0}
+
 @media (max-width:600px){
 body{padding:8px}h2{margin:4px 0 8px;font-size:20px}.card{padding:10px}
 button,select,input:not([type=checkbox]){min-height:44px}
@@ -66,9 +75,9 @@ button,select,input:not([type=checkbox]){min-height:44px}
 <div class="card" id="dayAct" hidden><div class="bar top"><button onclick="closeDay()"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="x" title="Close" onclick="closeDay()"><i class="fa-solid fa-xmark"></i></button></div><b id="actDate"></b><div class="bar"><button class="pri" onclick="takeAtt()"><i class="fa-solid fa-clipboard-check"></i> Take attendance</button><button onclick="examOn()"><i class="fa-solid fa-file-pen"></i> Create exam</button></div></div>
 <div class="card" id="sessCard" hidden><div class="bar top"><button onclick="closeAtt()"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="x" title="Close" onclick="closeDay()"><i class="fa-solid fa-xmark"></i></button></div><div class="bar">Batch group <select id="batch" onchange="openSession()"></select><b id="dayInfo"></b></div><div id="session"></div></div>
 </section>
-<section id="s_batch" hidden><div class="card"><div class="bar top"><button onclick="go('att')"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="x" title="Close" onclick="go('att')"><i class="fa-solid fa-xmark"></i></button></div><div class="bar"><b>Batch groups</b><button class="pri" onclick="editBatch(true)"><i class="fa-solid fa-plus"></i> Create batch group</button></div><div id="blist"></div></div><div id="editor"></div></section>
-<section id="s_exam" hidden><div id="exam"></div></section>
-<section id="s_perf" hidden><div id="perf"></div></section>
+<section id="s_batch" hidden><div class="card"><div class="bar top"><button onclick="go('att')"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="x" title="Close" onclick="go('att')"><i class="fa-solid fa-xmark"></i></button></div><div class="bar"><b>Batch groups</b><button class="pri" onclick="editBatch(true)"><i class="fa-solid fa-plus"></i> Create batch group</button></div><div id="blist" class="section-loading"><span class="spinner"></span> Loading batch groups…</div></div><div id="editor"></div></section>
+<section id="s_exam" hidden><div id="exam" class="section-loading"><span class="spinner"></span> Loading exams…</div></section>
+<section id="s_perf" hidden><div id="perf" class="section-loading"><span class="spinner"></span> Loading performance…</div></section>
 <script>
 const WEB_APP_URL='https://script.google.com/macros/s/AKfycbyCSfNscFNJgahUVEjMC5mG2OmgwfW5jhilb2lGXLUK-yVrHK0wk7jDkv66lFYXr-sHZw/exec';
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -76,13 +85,17 @@ let D, recs=[], year, month, date, marks=[], draft;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let KEY=localStorage.getItem('attKey')||'a0e4e87fa81940c0';
-const run=(fn,arg,ok)=>{$('msg').textContent='Working…';
+const run=(fn,arg,ok)=>{$('msg').innerHTML='<span class="spinner"></span> Working…';
  fetch(WEB_APP_URL,{method:'POST',body:JSON.stringify({key:KEY,fn,arg})})
  .then(r=>r.json()).then(j=>{
-  if(j.error==='Wrong key')localStorage.removeItem('attKey');
+  if(j.error==='Wrong key'){localStorage.removeItem('attKey');return $('msg').textContent='Invalid access key'}
   if(j.error)throw new Error(j.error);
   localStorage.setItem('attKey',KEY);$('msg').textContent='';ok(j.data)})
- .catch(e=>$('msg').textContent='Error: '+e.message)};
+ .catch(e=>{
+  let m=e.message;
+  if(m==='Failed to fetch')m='Network error - check connection';
+  $('msg').innerHTML=`<span class="red">Error: ${m}</span>`;
+ })};
 const dow=d=>DAYS[new Date(d+'T12:00').getDay()];
 const batch=()=>D.batches.find(b=>b.id===$('batch').value);
 const student=id=>D.students.find(s=>s.id===id)||{id,name:id,info:'',subjects:'',warn:'not found'};
@@ -113,7 +126,7 @@ let tab='att', mode='', pb='', psub='', pst='';
 function go(t){
  tab=t;['att','batch','exam','perf'].forEach(x=>{$('s_'+x).hidden=x!==t;$('n_'+x).className=x===t?'act':''});
  if(!D)return;
- if(t==='exam'&&!$('exam').innerHTML)pickExam('');
+ if(t==='exam'&&!$('exam').innerHTML.includes('<label>'))pickExam('');
  if(t==='perf')perf();
  if(t==='batch')listBatches();
 }
@@ -142,6 +155,7 @@ function load(){
  const y=year;fresh=false;recs=get('recs'+y)||[];redraw();
  run('getYear',y,r=>{if(y!==year)return;recs=r;put('recs'+y,r);if(busy)apply(busy);pending.forEach(apply);fresh=true;redraw()});
 }
+function showLoading(id){$(id).innerHTML='<div class="section-loading"><span class="spinner"></span> Loading…</div>'}
 function move(n){const x=new Date(year,month+n,1),old=year;year=x.getFullYear();month=x.getMonth();
  if(year!==old)load();else{render();if(tab==='perf')perf()}}
 function pick(d,b){date=d;fillBatches();if(b)$('batch').value=b;mode='';render();openSession();$('dayAct').scrollIntoView({behavior:'smooth'})}
@@ -215,8 +229,12 @@ function queue(type,msg){
 }
 function pump(){
  if(busy||!pending.size)return;
- const [k,p]=pending.entries().next().value;pending.delete(k);busy=p;toast('Saving…');
- const fail=e=>{busy=null;if(!pending.has(k))pending.set(k,p);toast('NOT saved: '+e+' (tap to retry)',pump)};
+ const [k,p]=pending.entries().next().value;pending.delete(k);busy=p;toast('<span class="spinner"></span> Saving…');
+ const fail=e=>{
+  busy=null;if(!pending.has(k))pending.set(k,p);
+  let m=e;
+  if(m==='Failed to fetch')m='Network error';
+  toast('NOT saved: '+m+' (tap to retry)',pump)};
  fetch(WEB_APP_URL,{method:'POST',body:JSON.stringify({key:KEY,fn:'saveSession',arg:p})})
   .then(r=>r.json()).then(j=>{if(j.error)return fail(j.error);busy=null;put('recs'+year,recs);toast('Saved ✓ ('+p.msg+')');pump()})
   .catch(e=>fail(e.message));
@@ -241,6 +259,7 @@ const cols=a=>`<div class="vg">${a.map(x=>`<div class="vc" title="${esc(x.tip)}"
 const bars=a=>a.map(x=>`<div class="hb"><span>${esc(x.name)}</span><div class="track"><i style="width:${x.v}%;background:${tone(x.v)}"></i></div><span>${x.v}% <small>${esc(x.note)}</small></span></div>`).join('');
 function perf(){
  if(!D.batches.length){$('perf').innerHTML='<div class="card">Create a batch group first.</div>';return}
+ if(!fresh)return showLoading('perf');
  if(!D.batches.some(b=>b.id===pb))pb=D.batches[0].id;
  const pre=`${year}-${String(month+1).padStart(2,'0')}`;
  const r=recs.filter(x=>x.batch===pb&&x.sid&&x.status&&x.date.startsWith(pre));
@@ -337,12 +356,12 @@ function saveB(){
  DAYS.forEach(d=>{if($('on'+d).checked){const from=$('f'+d).value,to=$('t'+d).value;
   if(!from||!to||to<=from)bad=true;draft.schedule[d]={from,to}}});
  if(bad||!draft.name||!draft.teacher||!draft.students.length||!Object.keys(draft.schedule).length)
-  return $('msg').textContent='Need name, teacher, students, days with valid times';
+  return $('msg').innerHTML='<span class="red">Validation Error: Name, teacher, students, and valid schedule required</span>';
  run('saveBatch',draft,r=>{D.batches=r;put('init',D);$('editor').innerHTML='';$('exam').innerHTML='';listBatches();fillBatches();render();openSession();$('msg').textContent='Batch group saved ✓'});
 }
 </script><script>
 let exams=[], ex;
-function openExams(){run('getExams',null,r=>{exams=r;pickExam('')})}
+function openExams(){showLoading('exam');run('getExams',null,r=>{exams=r;pickExam('')})}
 function pickExam(id){
  const old=exams.find(e=>e.id===id);
  ex=old?JSON.parse(JSON.stringify(old)):{id:'',date:date||D.today,name:'',subject:'',topic:'',batch:'',max:'',list:[]};
@@ -387,9 +406,9 @@ function examAtt(i,v){readExam();const m=ex.list[i], top=$('elist').scrollTop;m.
 function storeExam(){
  readExam();
  if(!$('teacher').value||!ex.name||!ex.date||!(ex.max>0)||!ex.list.length)
-  return $('msg').textContent='Need teacher, exam name, date, full marks, students';
+  return $('msg').innerHTML='<span class="red">Validation Error: Teacher, exam name, date, full marks, and students required</span>';
  if(ex.list.some(m=>m.marks!==''&&(+m.marks<0||+m.marks>ex.max)))
-  return $('msg').textContent='Marks must be 0 to '+ex.max;
+  return $('msg').innerHTML='<span class="red">Validation Error: Marks must be between 0 and '+ex.max+'</span>';
  ex.teacher=$('teacher').value;
  run('saveExam',ex,r=>{exams=r.exams;put('exams',exams);render();pickExam(r.id);$('msg').textContent='Exam saved ✓'});
 }
