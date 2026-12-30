@@ -96,6 +96,7 @@ button,select,input:not([type=checkbox]){min-height:44px}
 .day .num+.chip{margin-top:auto}.day .chip{width:84%;flex:none;margin-bottom:0}
 .legend{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px 12px;margin-top:8px;font-size:12px}.legend div{width:auto;gap:5px}.legend div>i:not(.fa-solid){width:16px;height:5px}.legend .fa-solid{width:auto}
 }
+.bar button:disabled{opacity:.35;cursor:not-allowed}
 </style></head><body>
 <h2><i class="fa-brands fa-google-drive"></i> Attendance</h2>
 <div class="bar"><i class="fa-solid fa-chalkboard-user"></i> Teacher <select id="teacher"></select><b id="msg">Loading…</b></div>
@@ -103,7 +104,7 @@ button,select,input:not([type=checkbox]){min-height:44px}
 <div id="toast"></div><section id="s_att">
 <div id="start" class="card" hidden><p>No batch group yet. What do you want to do?</p><div class="bar"><button class="pri" onclick="editBatch(true)">Create batch group</button><button onclick="go('exam')">Create exam</button></div></div>
 <div class="card" id="calCard" hidden>
- <div class="bar calnav"><button onclick="move(-1)"><i class="fa-solid fa-chevron-left"></i></button><i class="fa-solid fa-calendar-days"></i> <b id="title"></b><button onclick="move(1)"><i class="fa-solid fa-chevron-right"></i></button></div>
+ <div class="bar calnav"><button onclick="move(-1)"><i class="fa-solid fa-chevron-left"></i></button><i class="fa-solid fa-calendar-days"></i> <b id="title"></b><button id="next" onclick="move(1)"><i class="fa-solid fa-chevron-right"></i></button></div>
  <div class="cal" id="cal"></div>
  <div class="legend"><div><i style="background:#2453d6"></i>Scheduled</div><div><i style="background:#16a34a"></i>Taken</div><div><i style="background:#d97706"></i>Extra</div><div><i style="background:#dc2626"></i>Cancelled</div><div><i class="fa-solid fa-file-pen"></i>Exam</div></div>
 </div>
@@ -201,13 +202,15 @@ function load(){
  run('getYear',y,r=>{if(y!==year)return;recs=r;put('recs'+y,r);if(busy)apply(busy);pending.forEach(apply);fresh=true;redraw()});
 }
 function showLoading(id){$(id).innerHTML='<div class="section-loading"><span class="spinner"></span> Loading…</div>'}
-function move(n){const x=new Date(year,month+n,1),old=year;year=x.getFullYear();month=x.getMonth();
+const atNow=()=>`${year}-${String(month+1).padStart(2,'0')}`>=today().slice(0,7);
+function move(n){if(n>0&&atNow())return;const x=new Date(year,month+n,1),old=year;year=x.getFullYear();month=x.getMonth();
  if(year!==old)load();else{render();if(tab==='perf')perf()}}
 function pick(d,b){date=d;fillBatches();if(b)$('batch').value=b;mode='';render();openSession();$('dayAct').scrollIntoView({behavior:'smooth'})}
 
 function render(){
  const has=D.batches.length>0;
  $('start').hidden=has;$('calCard').hidden=!has;
+ $('next').disabled=atNow();
  $('title').textContent=new Date(year,month).toLocaleString('en',{month:'long',year:'numeric'});
  let h=DAYS.map(d=>`<small>${d}</small>`).join('')+'<i></i>'.repeat(new Date(year,month,1).getDay());
  const n=new Date(year,month+1,0).getDate();
@@ -315,7 +318,7 @@ function perf(){
  const group=key=>Object.entries(r.reduce((o,x)=>{const g=o[x[key]]||(o[x[key]]={p:0,n:0,name:x.name});g.n++;g.p+=x.status==='P';return o},{}));
  const pct=g=>Math.round(100*g.p/g.n);
  $('perf').innerHTML=`<div class="card"><div class="bar top"><button onclick="go('att')"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="x" title="Close" onclick="go('att')"><i class="fa-solid fa-xmark"></i></button></div><div class="bar">Batch group <select onchange="pb=this.value;perf()">${opts(D.batches,pb)}</select></div></div>
- <div class="card"><div class="bar"><button onclick="move(-1)"><i class="fa-solid fa-chevron-left"></i></button><b>Attendance · ${new Date(year,month).toLocaleString('en',{month:'long',year:'numeric'})}</b><button onclick="move(1)"><i class="fa-solid fa-chevron-right"></i></button></div>
+ <div class="card"><div class="bar"><button onclick="move(-1)"><i class="fa-solid fa-chevron-left"></i></button><b>Attendance · ${new Date(year,month).toLocaleString('en',{month:'long',year:'numeric'})}</b><button ${atNow()?'disabled':''} onclick="move(1)"><i class="fa-solid fa-chevron-right"></i></button></div>
  ${r.length?`<h2>${pct({p:r.filter(x=>x.status==='P').length,n:r.length})}% <small>average</small></h2>`
   +cols(group('date').sort().map(([d,g])=>({v:pct(g),label:d.slice(8),tip:`${g.p}/${g.n} present`})))
   +'<p><b>Students</b></p>'+bars(group('sid').map(([,g])=>({name:g.name,v:pct(g),note:g.p+'/'+g.n})).sort((a,b)=>b.v-a.v)):'<p>No attendance this month.</p>'}</div>
