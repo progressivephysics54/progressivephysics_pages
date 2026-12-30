@@ -31,6 +31,13 @@ input:disabled{background:#e8ecf5;cursor:not-allowed}
 *{box-sizing:border-box}
 select,input{max-width:100%;min-width:0}
 
+.legend{display:flex;flex-direction:column;align-items:center;margin-top:10px;font-size:14px}.legend div{width:130px;display:flex;align-items:center;gap:10px;padding:2px 0}.legend div>i:not(.fa-solid){width:28px;height:7px;border-radius:4px}.legend .fa-solid{width:28px;text-align:center}
+dialog{border:0;border-radius:12px;padding:18px;width:min(320px,90vw)}dialog::backdrop{background:#0008}dialog div{display:flex;gap:8px;justify-content:flex-end}
+
+@media (min-width:601px){.legend{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:24px}.legend div{width:auto}}
+.day .fa-file-pen{font-size:.7em;margin-left:4px;vertical-align:.1em;color:#475569}
+#hist details{border-bottom:1px solid #eef;padding:8px 0}#hist summary{cursor:pointer;line-height:1.6}
+.tag{display:inline-block;color:#fff;border-radius:4px;padding:0 6px;font-size:11px;margin-left:6px}
 /* Loading spinner */
 .spinner{display:inline-block;width:18px;height:18px;border:2px solid #c8d0de;border-top-color:#2453d6;border-radius:50%;animation:spin .8s linear infinite;margin-right:8px;vertical-align:middle}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -42,7 +49,7 @@ select,input{max-width:100%;min-width:0}
 @media (max-width:600px){
 body{padding:8px}h2{margin:4px 0 8px;font-size:20px}.card{padding:10px}
 button,select,input:not([type=checkbox]){min-height:44px}
-.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.nav button{padding:6px 2px;font-size:12px;line-height:1.3}.nav i{display:block;font-size:16px;margin-bottom:2px}
+.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.nav button{padding:6px 2px;font-size:11px;line-height:1.3;overflow:hidden}.nav i{display:block;font-size:16px;margin-bottom:2px}
 .cal{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.cal>small{text-align:center}
 .day,.day.today{padding:3px;text-align:center;font-size:14px}.day small{display:none}
 .chip{height:5px;font-size:0;padding:0;margin-top:3px;pointer-events:none}
@@ -63,37 +70,50 @@ button,select,input:not([type=checkbox]){min-height:44px}
 @media (max-width:360px){.dayrow{grid-template-columns:60px minmax(0,1fr) auto minmax(0,1fr);gap:4px}.dayrow label{white-space:nowrap}.dayrow input[type=time]{font-size:14px;padding:6px 2px}.dayrow input::-webkit-calendar-picker-indicator{display:none}}
 
 @media (max-width:600px){
-  .vg{gap:4px}.vc{min-width:28px;max-width:48px}.vc .box{height:100px}
-  .vg .vc b{font-size:12px}.vg .vc div:last-child{font-size:10px}
-  .hb{grid-template-columns:minmax(70px,30%) 1fr 70px;font-size:12px}
+  .vg{gap:4px;padding-bottom:12px}.vc{min-width:28px;max-width:48px;font-size:10px}.vc .box{height:100px}
+  .vg .vc b{font-size:10px}.vg .vc div:last-child{font-size:9px}
+  .hb{grid-template-columns:minmax(70px,30%) 1fr 65px;font-size:11px;gap:6px}
   .track{height:10px}.track i{border-radius:4px}
-  .scroll{table{min-width:500px}}
-  .scroll th,.scroll td{padding:4px 6px;font-size:12px}
+  .scroll{margin:0 -10px;padding:0 10px;width:calc(100% + 20px);-webkit-overflow-scrolling:touch}
+  .scroll table{min-width:500px}
+  .scroll th,.scroll td{padding:4px 6px;font-size:11px}
   #perf .card{padding:10px}
-  #perf .bar select{font-size:13px}
+  #perf .bar select{font-size:13px;padding:4px}
+  #perf h2{font-size:18px;margin:8px 0}
 }
 @media (max-width:400px){
   .vg .vc{min-width:24px;max-width:40px}.vc .box{height:80px}
   .hb{grid-template-columns:minmax(60px,28%) 1fr 60px}
-  .scroll{table{min-width:450px}}
+  .scroll table{min-width:450px}
+}
+@media (max-width:600px){
+.calnav{justify-content:center;flex-wrap:nowrap}.calnav button{width:44px;flex:none}.calnav button:first-child{margin-right:auto}.calnav button:last-child{margin-left:auto}
+.cal>small{text-align:center}
+.day,.day.today{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:58px;padding:5px 3px 6px;margin:0;border-width:1px}
+.day.today{border-color:#7c3aed;box-shadow:inset 0 0 0 2px #7c3aed}
+.day .num{line-height:20px;pointer-events:none}
+.day .fa-file-pen{position:absolute;top:28px;left:50%;transform:translateX(-50%);margin:0;font-size:10px}
+.day .num+.chip{margin-top:auto}.day .chip{width:84%;flex:none;margin-bottom:0}
+.legend{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px 12px;margin-top:8px;font-size:12px}.legend div{width:auto;gap:5px}.legend div>i:not(.fa-solid){width:16px;height:5px}.legend .fa-solid{width:auto}
 }
 </style></head><body>
 <h2><i class="fa-brands fa-google-drive"></i> Attendance</h2>
 <div class="bar"><i class="fa-solid fa-chalkboard-user"></i> Teacher <select id="teacher"></select><b id="msg">Loading…</b></div>
-<div class="nav"><button id="n_att" class="act" onclick="go('att')"><i class="fa-solid fa-clipboard-check"></i> Attendance</button><button id="n_batch" onclick="go('batch')"><i class="fa-solid fa-users"></i> Batch groups</button><button id="n_exam" onclick="go('exam')"><i class="fa-solid fa-file-pen"></i> Exam</button><button id="n_perf" onclick="go('perf')"><i class="fa-solid fa-chart-column"></i> Performance</button></div>
+<div class="nav"><button id="n_att" class="act" onclick="go('att')"><i class="fa-solid fa-clipboard-check"></i> Attendance</button><button id="n_batch" onclick="go('batch')"><i class="fa-solid fa-users"></i> Batch groups</button><button id="n_exam" onclick="go('exam')"><i class="fa-solid fa-file-pen"></i> Exam</button><button id="n_perf" onclick="go('perf')"><i class="fa-solid fa-chart-column"></i> Performance</button><button id="n_hist" onclick="go('hist')"><i class="fa-solid fa-clock-rotate-left"></i> History</button></div>
 <div id="toast"></div><section id="s_att">
 <div id="start" class="card" hidden><p>No batch group yet. What do you want to do?</p><div class="bar"><button class="pri" onclick="editBatch(true)">Create batch group</button><button onclick="go('exam')">Create exam</button></div></div>
 <div class="card" id="calCard" hidden>
- <div class="bar"><button onclick="move(-1)"><i class="fa-solid fa-chevron-left"></i></button><i class="fa-solid fa-calendar-days"></i> <b id="title"></b><button onclick="move(1)"><i class="fa-solid fa-chevron-right"></i></button></div>
+ <div class="bar calnav"><button onclick="move(-1)"><i class="fa-solid fa-chevron-left"></i></button><i class="fa-solid fa-calendar-days"></i> <b id="title"></b><button onclick="move(1)"><i class="fa-solid fa-chevron-right"></i></button></div>
  <div class="cal" id="cal"></div>
- <small>Blue: scheduled · Green: taken · Orange: extra · Red: cancelled · <i class="fa-solid fa-file-pen"></i> exam</small>
+ <div class="legend"><div><i style="background:#2453d6"></i>Scheduled</div><div><i style="background:#16a34a"></i>Taken</div><div><i style="background:#d97706"></i>Extra</div><div><i style="background:#dc2626"></i>Cancelled</div><div><i class="fa-solid fa-file-pen"></i>Exam</div></div>
 </div>
 <div class="card" id="dayAct" hidden><div class="bar top"><button onclick="closeDay()"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="x" title="Close" onclick="closeDay()"><i class="fa-solid fa-xmark"></i></button></div><b id="actDate"></b><div class="bar"><button class="pri" onclick="takeAtt()"><i class="fa-solid fa-clipboard-check"></i> Take attendance</button><button onclick="examOn()"><i class="fa-solid fa-file-pen"></i> Create exam</button></div></div>
 <div class="card" id="sessCard" hidden><div class="bar top"><button onclick="closeAtt()"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="x" title="Close" onclick="closeDay()"><i class="fa-solid fa-xmark"></i></button></div><div class="bar">Batch group <select id="batch" onchange="openSession()"></select><b id="dayInfo"></b></div><div id="session"></div></div>
 </section>
 <section id="s_batch" hidden><div class="card"><div class="bar top"><button onclick="go('att')"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="x" title="Close" onclick="go('att')"><i class="fa-solid fa-xmark"></i></button></div><div class="bar"><b>Batch groups</b><button class="pri" onclick="editBatch(true)"><i class="fa-solid fa-plus"></i> Create batch group</button></div><div id="blist" class="section-loading"><span class="spinner"></span> Loading batch groups…</div></div><div id="editor"></div></section>
-<section id="s_exam" hidden><div id="exam" class="section-loading"><span class="spinner"></span> Loading exams…</div></section>
-<section id="s_perf" hidden><div id="perf" class="section-loading"><span class="spinner"></span> Loading performance…</div></section>
+<section id="s_hist" hidden><div id="hist"></div></section>
+<section id="s_exam" hidden><div id="exam"><div class="section-loading"><span class="spinner"></span> Loading exams…</div></div></section>
+<section id="s_perf" hidden><div id="perf"><div class="section-loading"><span class="spinner"></span> Loading performance…</div></div></section>
 <script>
 const WEB_APP_URL='https://script.google.com/macros/s/AKfycbyCSfNscFNJgahUVEjMC5mG2OmgwfW5jhilb2lGXLUK-yVrHK0wk7jDkv66lFYXr-sHZw/exec';
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -101,16 +121,17 @@ let D, recs=[], year, month, date, marks=[], draft;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let KEY=localStorage.getItem('attKey')||'a0e4e87fa81940c0';
-const run=(fn,arg,ok)=>{$('msg').innerHTML='<span class="spinner"></span> Working…';
+const run=(fn,arg,ok,fail)=>{$('msg').innerHTML='<span class="spinner"></span> Working…';
  fetch(WEB_APP_URL,{method:'POST',body:JSON.stringify({key:KEY,fn,arg})})
  .then(r=>r.json()).then(j=>{
-  if(j.error==='Wrong key'){localStorage.removeItem('attKey');return $('msg').textContent='Invalid access key'}
+  if(j.error==='Wrong key'){localStorage.removeItem('attKey');fail&&fail();$('msg').textContent='';return toast('Invalid access key',null,'bad')}
   if(j.error)throw new Error(j.error);
   localStorage.setItem('attKey',KEY);$('msg').textContent='';ok(j.data)})
  .catch(e=>{
+  fail&&fail();
   let m=e.message;
   if(m==='Failed to fetch')m='Network error - check connection';
-  $('msg').innerHTML=`<span class="red">Error: ${m}</span>`;
+  $('msg').textContent='';toast('Error: '+m,null,'bad');
  })};
 const dow=d=>DAYS[new Date(d+'T12:00').getDay()];
 const batch=()=>D.batches.find(b=>b.id===$('batch').value);
@@ -126,7 +147,7 @@ function redraw(){
  const b=$('batch').value, t=$('teacher').value, type=$('type')&&$('type').value;
  $('teacher').innerHTML=opts(D.teachers,t);fillBatches();
  if(D.batches.some(x=>x.id===b))$('batch').value=b;
- render();openSession(type);if(tab==='perf')perf();if(tab==='batch')listBatches();
+ render();openSession(type);if(tab==='perf')perf();if(tab==='batch')listBatches();if(tab==='hist')drawHist();
 }
 function setInit(r){D=r;D.today=today();redraw()}
 addEventListener('DOMContentLoaded',()=>{
@@ -140,10 +161,11 @@ addEventListener('DOMContentLoaded',()=>{
 
 let tab='att', mode='', pb='', psub='', pst='';
 function go(t){
- tab=t;['att','batch','exam','perf'].forEach(x=>{$('s_'+x).hidden=x!==t;$('n_'+x).className=x===t?'act':''});
+ tab=t;['att','batch','exam','perf','hist'].forEach(x=>{$('s_'+x).hidden=x!==t;$('n_'+x).className=x===t?'act':''});
  if(!D)return;
  if(t==='exam'&&!$('exam').innerHTML.includes('<label>'))pickExam('');
  if(t==='perf')perf();
+ if(t==='hist')drawHist();
  if(t==='batch')listBatches();
 }
 function takeAtt(){mode='att';openSession();$('sessCard').scrollIntoView({behavior:'smooth'})}
@@ -153,11 +175,18 @@ function listBatches(){
   <span class="bar rowbtn"><button data-id="${esc(b.id)}" onclick="editBatch(this.dataset.id)"><i class="fa-solid fa-pen"></i> Edit</button>
   <button class="red" data-id="${esc(b.id)}" onclick="delBatch(this)"><i class="fa-solid fa-trash"></i> Delete</button></span></div>`).join('')||'<p>No batch groups yet.</p>';
 }
-function delBatch(btn){
- if(!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Tap again to delete';return}
+function ask(text,yes,danger){return new Promise(done=>{
+ const d=document.createElement('dialog');
+ d.innerHTML=`<p>${esc(text)}</p><div><button value="">Cancel</button><button value="1" class="${danger?'off':'pri'}">${yes}</button></div>`;
+ d.onclick=e=>{const x=e.target.closest('button');if(x)d.close(x.value)};
+ d.onclose=()=>{d.remove();done(d.returnValue==='1')};
+ document.body.appendChild(d);d.showModal()})}
+async function delBatch(btn){
+ if(!await ask('Are you sure you want to delete?','Continue'))return;
+ if(!await ask('This batch group will be deleted.','Delete',true))return;
  btn.disabled=true;
  run('deleteBatch',btn.dataset.id,r=>{D.batches=r;put('init',D);$('editor').innerHTML='';$('exam').innerHTML='';
-  fillBatches();render();openSession();listBatches();toast('Batch group deleted')});
+  fillBatches();render();openSession();listBatches();toast('Batch group deleted',null,'ok')});
 }
 function closeDay(){date='';mode='';render();openSession()}
 function closeAtt(){mode='';openSession()}
@@ -189,7 +218,7 @@ function render(){
    if(!r.length&&!b.schedule[dow(d)])return '';
    const c=r.some(x=>x.type==='Cancelled')?'#dc2626':r.some(x=>x.type==='Extra')?'#d97706':r.length?'#16a34a':'#2453d6';
    return `<span class="chip" style="background:${c}" data-b="${esc(b.id)}">${esc(b.name)}</span>`}).join('');
-  h+=`<button class="day ${d===date?'sel':''} ${d===D.today?'today':''}" onclick="pick('${d}',event.target.dataset.b)">${i}${exams.some(e=>e.date===d)?' <i class="fa-solid fa-file-pen"></i>':''}${d===D.today?' <small>today</small>':''}${chips}</button>`;
+  h+=`<button class="day ${d===date?'sel':''} ${d===D.today?'today':''}" onclick="pick('${d}',event.target.dataset.b)"><span class="num">${i}${exams.some(e=>e.date===d)?' <i class="fa-solid fa-file-pen"></i>':''}${d===D.today?' <small>today</small>':''}</span>${chips}</button>`;
  }
  $('cal').innerHTML=h;
 }
@@ -210,6 +239,7 @@ function openSession(type){
  $('session').innerHTML=`<div class="bar"><select id="type" onchange="openSession(this.value)">
   ${(time?['Regular','Extra']:['Extra']).map(t=>`<option ${t===type?'selected':''}>${t}</option>`).join('')}</select>
   ${saved.some(r=>r.type==='Cancelled')?'<b class="red">CANCELLED (mark a student to undo)</b>':''}</div>
+  ${date>D.today?'<p class="warn">Future class: attendance opens on the class date.</p>':''}
   <input placeholder="Search name / ID to filter or add" id="q" oninput="drawMarks()">
   <div class="list" id="marks"></div>
   <div class="bar">${type==='Regular'?'<button class="red" onclick="cancelClass(this)"><i class="fa-solid fa-ban"></i> Cancel class</button>':''}</div>`;
@@ -220,8 +250,8 @@ function drawMarks(){
  const extra=q?D.students.filter(s=>(s.name+' '+s.id).toLowerCase().includes(q)&&!marks.some(m=>m.sid===s.id)).slice(0,8):[];
  const top=$('marks').scrollTop;
  $('marks').innerHTML=marks.map((m,i)=>!hit(m)?'':`<div class="row"><span>${esc(m.name)} <small>${esc(m.sid)}</small></span><span class="acts">
-  <button class="${m.status==='P'?'on':''}" onclick="mark(${i},'P')"><i class="fa-solid fa-check"></i> Present</button>
-  <button class="${m.status==='A'?'off':''}" onclick="mark(${i},'A')"><i class="fa-solid fa-xmark"></i> Absent</button></span></div>`).join('')
+  <button class="${m.status==='P'?'on':''}" ${date>D.today?'disabled':''} onclick="mark(${i},'P')"><i class="fa-solid fa-check"></i> Present</button>
+  <button class="${m.status==='A'?'off':''}" ${date>D.today?'disabled':''} onclick="mark(${i},'A')"><i class="fa-solid fa-xmark"></i> Absent</button></span></div>`).join('')
   +extra.map(s=>`<div class="row"><span>${esc(s.name)} <small>${esc(s.id)} ${esc(s.warn)}</small></span>
   <button data-id="${esc(s.id)}" onclick="addMark(this.dataset.id)">+ Add</button></div>`).join('');
  $('marks').scrollTop=top;
@@ -230,8 +260,10 @@ function addMark(id){marks.push({sid:id,name:student(id).name,status:''});$('q')
 
 // instant save: one request at a time, only the latest state of each session is sent
 const pending=new Map();let busy=null;
-function toast(text,retry){const t=$('toast');t.textContent=text;t.style.display='block';
- t.onclick=retry||null;clearTimeout(t.timer);if(!retry)t.timer=setTimeout(()=>t.style.display='none',2500)}
+function toast(text,retry,kind){const t=$('toast');t.textContent=text;t.style.display='block';
+ t.style.background=kind==='bad'?'#b42318':kind==='ok'?'#15803d':'#172033';
+ if(kind==='busy')t.insertAdjacentHTML('afterbegin','<span class="spinner"></span> ');
+ t.onclick=retry||null;clearTimeout(t.timer);if(!retry)t.timer=setTimeout(()=>t.style.display='none',kind==='bad'?4500:2500)}
 const keyOf=p=>[p.date,p.batch,p.type==='Extra'?'X':'R'].join('|');
 function apply(p){
  recs=recs.filter(r=>!(r.date===p.date&&r.batch===p.batch&&(r.type==='Extra')===(p.type==='Extra')));
@@ -245,18 +277,19 @@ function queue(type,msg){
 }
 function pump(){
  if(busy||!pending.size)return;
- const [k,p]=pending.entries().next().value;pending.delete(k);busy=p;toast('<span class="spinner"></span> Saving…');
+ const [k,p]=pending.entries().next().value;pending.delete(k);busy=p;toast('Saving…',null,'busy');
  const fail=e=>{
   busy=null;if(!pending.has(k))pending.set(k,p);
   let m=e;
   if(m==='Failed to fetch')m='Network error';
-  toast('NOT saved: '+m+' (tap to retry)',pump)};
+  toast('NOT saved: '+m+' (tap to retry)',pump,'bad')};
  fetch(WEB_APP_URL,{method:'POST',body:JSON.stringify({key:KEY,fn:'saveSession',arg:p})})
-  .then(r=>r.json()).then(j=>{if(j.error)return fail(j.error);busy=null;put('recs'+year,recs);toast('Saved ✓ ('+p.msg+')');pump()})
+  .then(r=>r.json()).then(j=>{if(j.error)return fail(j.error);busy=null;put('recs'+year,recs);toast('Saved ✓ ('+p.msg+')',null,'ok');pump()})
   .catch(e=>fail(e.message));
 }
 window.onbeforeunload=()=>busy||pending.size?true:undefined;
 function mark(i,v){
+ if(date>today())return toast('Future class: attendance not allowed yet');
  if(!fresh)return toast('Updating records, wait a moment…');
  if(!$('teacher').value)return toast('Select teacher first');
  const m=marks[i], top=$('marks').scrollTop;m.status=m.status===v?'':v;
@@ -327,18 +360,47 @@ function examPerf(){
 }
 // line chart: one student against the class average, exam by exam
 function progress(data,s,label){
- const W=Math.max(320,data.length*56), x=i=>data.length>1?40+i*(W-60)/(data.length-1):W/2, y=v=>10+(100-v)*1.4;
- const series=[['#2a78d6',data.map(d=>s.pts[d.e.id])],['#eb6834',data.map(d=>avg(d.got.map(g=>g.v)))]];
- const grid=[0,25,50,75,100].map(v=>`<line x1="32" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="#e8ecf5"/><text x="28" y="${y(v)+3}" text-anchor="end">${v}</text>`).join('');
- const lines=series.map(([c,v],n)=>{
-  const pts=v.map((p,i)=>p===undefined?null:[x(i),y(p),p,i]).filter(Boolean);
-  return `<polyline fill="none" stroke="${c}" stroke-width="2" points="${pts.map(p=>p[0]+','+p[1]).join(' ')}"/>`
-   +pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${n?4:5}" fill="${c}" stroke="#fff" stroke-width="2"><title>${esc((n?'Class average':s.name)+' · '+data[p[3]].e.name+' · '+(data[p[3]].e.topic||'No topic')+': '+p[2]+'%')}</title></circle>`).join('')}).join('');
- return `<small><i class="key" style="background:#2a78d6;margin-left:0"></i>${esc(s.name)}<i class="key" style="background:#eb6834"></i>Class average · score %</small>
-  <div class="scroll"><svg width="${W}" height="176" viewBox="0 0 ${W} 176" font-size="10" fill="#667">${grid}${lines}${
-  data.map((d,i)=>`<text x="${x(i)}" y="170" text-anchor="middle">${label(d.e)}</text>`).join('')}</svg></div>`;
+ const yr=data.map(d=>d.e.date.slice(0,4)).sort().pop();
+ const month=(get,i)=>{const v=data.filter(d=>d.e.date.startsWith(yr+'-'+String(i+1).padStart(2,'0'))).map(get).filter(p=>p!==undefined);return v.length?avg(v):0};
+ const names=Array.from({length:12},(_,i)=>new Date(2000,i).toLocaleString('en',{month:'short'}).toUpperCase());
+ const mine=names.map((_,i)=>month(d=>s.pts[d.e.id],i)), cls=names.map((_,i)=>month(d=>avg(d.got.map(g=>g.v)),i));
+ const W=Math.max(($('perf').clientWidth||360)-48,600), x=i=>58+i*(W-84)/11, y=v=>24+(100-v)*2;
+ const A='#00c853', B='#aa00ff';
+ const grid=[0,25,50,75,100].map(v=>`<line x1="38" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="#ccd3e0"/><text x="34" y="${y(v)+4}" text-anchor="end">${v}%</text>`).join('');
+ const lines=[[A,mine,cls,s.name],[B,cls,mine,'Class average']].map(([c,v,other,who],n)=>{
+  // flat control points: smooth curve that never dips below zero
+  const path=v.map((p,i)=>{if(!i)return `M${x(0)},${y(p)}`;const m=(x(i-1)+x(i))/2;return `C${m},${y(v[i-1])} ${m},${y(p)} ${x(i)},${y(p)}`}).join('');
+  return `<path d="${path}" fill="none" stroke="${c}" stroke-width="3"/>`+v.map((p,i)=>{
+   const up=p>other[i]||(p===other[i]&&!n);
+   return `<circle cx="${x(i)}" cy="${y(p)}" r="5" fill="${c}"><title>${esc(who+' · '+names[i]+' '+yr+': '+p+'%')}</title></circle>`
+    +(n&&p===other[i]?'':`<text x="${x(i)}" y="${up||!p?y(p)-10:y(p)+18}" text-anchor="middle" font-size="12" font-weight="bold" fill="${c}">${p}%</text>`)}).join('')}).join('');
+ return `<small><i class="key" style="background:${A};margin-left:0"></i>${esc(s.name)}<i class="key" style="background:${B}"></i>Class average · monthly score % · ${yr}</small>
+  <div class="scroll"><svg width="${W}" height="286" viewBox="0 0 ${W} 286" font-size="11" fill="#667" style="display:block">${grid}${lines}${
+  names.map((m,i)=>`<text transform="translate(${x(i)+4},244) rotate(-45)" text-anchor="end">${m}</text>`).join('')}</svg></div>`;
 }
 $('batch').onchange=()=>openSession();
+
+let hkind='', hbatch='';
+function drawHist(){
+ const bn=id=>(D.batches.find(b=>b.id===id)||{name:'Deleted batch'}).name;
+ const tag=(t,c)=>`<span class="tag" style="background:${c}">${t}</span>`;
+ const line=(a,b)=>`<div class="row"><span>${esc(a)}</span><span>${esc(b)}</span></div>`;
+ const items=[], groups={};
+ if(hkind!=='exam')recs.filter(x=>x.date.startsWith(year+'-')).forEach(x=>(groups[keyOf(x)]=groups[keyOf(x)]||[]).push(x));
+ Object.values(groups).forEach(g=>{
+  const x=g[0];if(hbatch&&x.batch!==hbatch)return;
+  const list=g.filter(m=>m.sid), off=x.type==='Cancelled', p=list.filter(m=>m.status==='P').length;
+  if(!off&&!list.length)return;
+  items.push({date:x.date,html:`<details><summary><b>${esc(x.date)}</b> · ${esc(bn(x.batch))}${off?tag('Cancelled','#dc2626'):x.type==='Extra'?tag('Extra','#d97706'):tag('Taken','#16a34a')}${off?'':` <small>Present ${p} · Absent ${list.length-p}</small>`}</summary>${list.map(m=>line(m.name,m.status==='P'?'Present':'Absent')).join('')}</details>`});
+ });
+ if(hkind!=='att')exams.filter(e=>e.date.startsWith(year+'-')&&(!hbatch||e.batch===hbatch)).forEach(e=>
+  items.push({date:e.date,html:`<details><summary><b>${esc(e.date)}</b> · ${esc(bn(e.batch))}${tag('Exam','#2453d6')} <small>${esc([e.name,e.subject,e.topic].filter(Boolean).join(' · '))}</small></summary>${e.list.map(m=>line(m.name,m.status==='A'?'Absent':m.marks===''?'No marks':m.marks+'/'+e.max)).join('')}</details>`}));
+ items.sort((a,b)=>b.date.localeCompare(a.date));
+ $('hist').innerHTML=`<div class="card"><div class="bar"><button onclick="move(-12)"><i class="fa-solid fa-chevron-left"></i></button><b>${year}</b><button onclick="move(12)"><i class="fa-solid fa-chevron-right"></i></button>
+  <select onchange="hkind=this.value;drawHist()">${[['','All'],['att','Attendance'],['exam','Exams']].map(([v,t])=>`<option value="${v}" ${v===hkind?'selected':''}>${t}</option>`).join('')}</select>
+  <select onchange="hbatch=this.value;drawHist()"><option value="">All batches</option>${opts(D.batches,hbatch)}</select></div>
+  ${items.map(i=>i.html).join('')||'<p>No records for '+year+'.</p>'}</div>`;
+}
 
 function editBatch(isNew){
  go('batch');
@@ -372,8 +434,8 @@ function saveB(){
  DAYS.forEach(d=>{if($('on'+d).checked){const from=$('f'+d).value,to=$('t'+d).value;
   if(!from||!to||to<=from)bad=true;draft.schedule[d]={from,to}}});
  if(bad||!draft.name||!draft.teacher||!draft.students.length||!Object.keys(draft.schedule).length)
-  return $('msg').innerHTML='<span class="red">Validation Error: Name, teacher, students, and valid schedule required</span>';
- run('saveBatch',draft,r=>{D.batches=r;put('init',D);$('editor').innerHTML='';$('exam').innerHTML='';listBatches();fillBatches();render();openSession();$('msg').textContent='Batch group saved ✓'});
+  return toast('Validation Error: Name, teacher, students, and valid schedule required',null,'bad');
+ run('saveBatch',draft,r=>{D.batches=r;put('init',D);$('editor').innerHTML='';$('exam').innerHTML='';listBatches();fillBatches();render();openSession();toast('Batch group saved ✓',null,'ok')});
 }
 </script><script>
 let exams=[], ex;
@@ -404,9 +466,9 @@ function drawExam(){
  <div class="list" id="elist">${ex.list.map((m,i)=>`<div class="row"><span>${esc(m.name)} <small>${m.sid.startsWith('GUEST ')?'Other':esc(m.sid)}</small></span><span class="acts">
   <button class="${m.status==='P'?'on':''}" onclick="examAtt(${i},'P')"><i class="fa-solid fa-check"></i> Present</button>
   <button class="${m.status==='A'?'off':''}" onclick="examAtt(${i},'A')"><i class="fa-solid fa-xmark"></i> Absent</button>
-  <input type="number" min="0" step="any" style="width:104px" max="${ex.max}" class="ob" placeholder="Obtained" value="${esc(m.marks)}"
+  <input type="number" min="0" step="any" style="width:104px" max="${ex.max}" class="ob" placeholder="Obtained" inputmode="decimal" enterkeyhint="next" onkeydown="nextMark(event)" value="${esc(m.marks)}"
    ${m.status==='A'?'disabled':''} onchange="ex.list[${i}].marks=this.value"><span class="om">/</span><input type="number" class="fm" min="1" step="any" style="width:80px" placeholder="Full" title="Full marks (same for all students)" value="${ex.max}" onchange="setMax(this.value)"></span></div>`).join('')}</div>
- <div class="bar"><button class="pri" onclick="storeExam()"><i class="fa-solid fa-floppy-disk"></i> Save exam</button></div></div>`;
+ <div class="bar"><button id="saveEx" class="pri" onclick="storeExam()"><i class="fa-solid fa-floppy-disk"></i> Save exam</button><span id="exLoad"></span></div></div>`;
 }
 function addGuest(){
  const name=$('guest').value.trim(), sid='GUEST '+name.toLowerCase();
@@ -419,14 +481,23 @@ function readExam(){ex.name=$('ename').value.trim();ex.subject=$('esub').value.t
 function setMax(v){$('emax').value=v;readExam()}
 function addExam(id){if(!id)return;readExam();ex.list.push({sid:id,name:student(id).name,status:'P',marks:''});drawExam()}
 function examAtt(i,v){readExam();const m=ex.list[i], top=$('elist').scrollTop;m.status=v;if(v==='A')m.marks='';drawExam();$('elist').scrollTop=top}
+function nextMark(e){
+ if(e.key!=='Enter')return;
+ e.preventDefault();
+ const a=[...document.querySelectorAll('#elist .ob:not(:disabled)')], n=a[a.indexOf(e.target)+1];
+ if(n){n.focus();n.select()}else e.target.blur();
+}
 function storeExam(){
  readExam();
  if(!$('teacher').value||!ex.name||!ex.date||!(ex.max>0)||!ex.list.length)
-  return $('msg').innerHTML='<span class="red">Validation Error: Teacher, exam name, date, full marks, and students required</span>';
+  return toast('Validation Error: Teacher, exam name, date, full marks, and students required',null,'bad');
  if(ex.list.some(m=>m.marks!==''&&(+m.marks<0||+m.marks>ex.max)))
-  return $('msg').innerHTML='<span class="red">Validation Error: Marks must be between 0 and '+ex.max+'</span>';
+  return toast('Validation Error: Marks must be between 0 and '+ex.max+'',null,'bad');
  ex.teacher=$('teacher').value;
- run('saveExam',ex,r=>{exams=r.exams;put('exams',exams);render();pickExam(r.id);$('msg').textContent='Exam saved ✓'});
+ const done=()=>{if($('saveEx')){$('saveEx').disabled=false;$('exLoad').innerHTML=''}};
+ $('saveEx').disabled=true;$('exLoad').innerHTML='<span class="spinner"></span> Saving…';
+ run('saveExam',ex,r=>{exams=r.exams;put('exams',exams);render();pickExam('');toast('Exam saved ✓',null,'ok')},done);
+ $('msg').textContent='';
 }
 </script>
 </body></html>
